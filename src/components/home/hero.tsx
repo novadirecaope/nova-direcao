@@ -79,18 +79,9 @@ export function Hero({
     <section onMouseMove={onMove} className="relative overflow-hidden bg-surface">
       {/* Fundo: grid técnico + brilhos suaves */}
       <div className="bg-blueprint-light pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)]" aria-hidden />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -left-40 top-10 size-[520px] rounded-full bg-cta-light/10 blur-3xl"
-        animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 bottom-0 size-[560px] rounded-full bg-navy-500/15 blur-3xl"
-        animate={{ x: [0, -40, 0], y: [0, -20, 0] }}
-        transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-      />
+      {/* Brilhos com gradiente radial (sem filtro blur) e animação só de transform, mais leve no celular */}
+      <div aria-hidden className="hero-glow pointer-events-none absolute -left-40 top-10 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(34_197_94/0.14),transparent_65%)]" />
+      <div aria-hidden className="hero-glow hero-glow-alt pointer-events-none absolute -right-40 bottom-0 size-[560px] rounded-full bg-[radial-gradient(circle,rgb(31_95_168/0.16),transparent_65%)]" />
 
       <div className="container-site relative grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-24 lg:pt-20">
         <div>
@@ -98,10 +89,11 @@ export function Hero({
             Especialistas em direção automotiva
           </motion.p>
 
+          {/* Título visível desde o primeiro quadro (é o maior elemento da tela, conta para o LCP) */}
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.08, ease }}
+            initial={{ y: 14 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.7, ease }}
             className="mt-5 font-display text-[2.6rem] font-bold italic leading-[1.02] text-navy-900 sm:text-6xl lg:text-[4.1rem]"
           >
             {title}

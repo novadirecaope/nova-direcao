@@ -127,3 +127,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Brilhos do hero: só transform (compositor) */
+@keyframes hero-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(40px, 30px, 0); }
+}
+.hero-glow { animation: hero-drift 14s ease-in-out infinite; will-change: transform; }
+.hero-glow-alt { animation-duration: 16s; animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } }
