@@ -88,7 +88,7 @@ export function AdminSidebar({ items, user }: { items: NavItem[]; user: { name: 
               )}
             >
               <Icon name={item.icon} className="size-5" />
-              {item.label}
+              <span className="whitespace-nowrap">{item.label.split(" ")[0]}</span>
             </Link>
           );
         })}

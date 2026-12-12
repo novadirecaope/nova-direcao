@@ -4,6 +4,8 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { WhatsAppFloat } from "@/components/site/whatsapp-float";
+import { ConsentBanner } from "@/components/site/consent-banner";
+import { Tracker } from "@/components/site/tracker";
 
 export const revalidate = 300;
 
@@ -48,6 +50,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         siteUrl={contact.siteUrl}
       />
       <WhatsAppFloat href={wa} />
+      <ConsentBanner />
+      <Tracker gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
     </>
   );
 }

@@ -6,6 +6,8 @@ export type NavItem = { href: string; label: string; icon: string; permission: P
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "LayoutDashboard", permission: "dashboard.view" },
   { href: "/admin/pedidos", label: "Pedidos", icon: "ClipboardList", permission: "orders.view" },
+  { href: "/admin/analytics", label: "Analytics", icon: "ChartNoAxesColumn", permission: "analytics.view" },
+  { href: "/admin/carrinhos", label: "Carrinhos abandonados", icon: "ShoppingCart", permission: "analytics.view" },
   { href: "/admin/produtos", label: "Produtos", icon: "Package", permission: "catalog.view" },
   { href: "/admin/categorias", label: "Categorias", icon: "Tags", permission: "catalog.manage" },
   { href: "/admin/marcas", label: "Marcas", icon: "BadgeCheck", permission: "catalog.manage" },

@@ -2,8 +2,8 @@
 
 /**
  * Ponto único de rastreamento no navegador.
- * Nesta etapa apenas repassa ao dataLayer (GTM/GA4) quando houver consentimento;
- * a coleta própria (/api/track) é ligada na Etapa 5.
+ * O componente <Tracker> registra a implementação (window.__ndTrack), que respeita o
+ * consentimento: sem "análise" nada é enviado ao servidor; sem "marketing" nada vai ao dataLayer.
  */
 export type TrackPayload = {
   productId?: string;
@@ -17,12 +17,15 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     __ndTrack?: (type: string, payload: TrackPayload) => void;
+    __ndPending?: { type: string; payload: TrackPayload; ts: number }[];
   }
 }
 
 export function track(type: string, payload: TrackPayload = {}) {
   if (typeof window === "undefined") return;
-  window.__ndTrack?.(type, payload);
+  // Componentes da página podem montar antes do <Tracker>: guarda e entrega depois
+  if (window.__ndTrack) window.__ndTrack(type, payload);
+  else (window.__ndPending ??= []).push({ type, payload, ts: Date.now() });
 }
 
 export type Attribution = {
