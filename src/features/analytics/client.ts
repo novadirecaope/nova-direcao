@@ -24,3 +24,25 @@ export function track(type: string, payload: TrackPayload = {}) {
   if (typeof window === "undefined") return;
   window.__ndTrack?.(type, payload);
 }
+
+export type Attribution = {
+  visitorId?: string;
+  sessionId?: string;
+  cartId?: string;
+  channel?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+};
+
+declare global {
+  interface Window {
+    __ndAttribution?: () => Attribution;
+  }
+}
+
+/** Dados de origem da visita (vazio se o visitante não consentiu com analytics). */
+export function getAttribution(): Attribution {
+  if (typeof window === "undefined") return {};
+  return window.__ndAttribution?.() ?? {};
+}
