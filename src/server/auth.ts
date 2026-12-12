@@ -5,9 +5,15 @@ import { nextCookies } from "better-auth/next-js";
 import { APIError } from "better-auth/api";
 import { db } from "./db";
 
+// Na Vercel, aceita também os endereços *.vercel.app do projeto (útil antes do domínio próprio)
+const vercelOrigins = [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+  .filter((h): h is string => Boolean(h))
+  .map((h) => `https://${h}`);
+
 export const auth = betterAuth({
   appName: "Nova Direção — Painel",
   baseURL: process.env.BETTER_AUTH_URL,
+  trustedOrigins: vercelOrigins,
   secret: process.env.BETTER_AUTH_SECRET,
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: {
