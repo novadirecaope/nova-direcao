@@ -64,7 +64,7 @@ const TRUNC: Record<Granularity, Prisma.Sql> = {
 /** Série temporal (visitas, visitantes, pedidos, cliques no WhatsApp, vendas) no fuso local. */
 export async function timeSeries({ start, end }: Win, g: Granularity) {
   const t = TRUNC[g];
-  const rows = await db.$queryRaw<{ bucket: Date; sessions: bigint; visitors: bigint; orders: bigint; potential: bigint | null; whatsapp: bigint; sales: bigint }[]>`
+  const rows = await db.$queryRaw<{ bucket: Date; sessions: bigint; visitors: bigint; orders: bigint; potential: bigint | null; whatsapp: bigint; sales: bigint; revenue: bigint | null }[]>`
     WITH buckets AS (
       SELECT generate_series(
         date_trunc(${t}, ${start}::timestamptz AT TIME ZONE 'America/Recife'),
@@ -85,11 +85,11 @@ export async function timeSeries({ start, end }: Win, g: Granularity) {
       FROM "Event" WHERE type = 'whatsapp_click' AND "createdAt" >= ${start} AND "createdAt" < ${end} GROUP BY 1
     ),
     v AS (
-      SELECT date_trunc(${t}, "saleConfirmedAt" AT TIME ZONE 'America/Recife') AS bucket, COUNT(*) AS sales
+      SELECT date_trunc(${t}, "saleConfirmedAt" AT TIME ZONE 'America/Recife') AS bucket, COUNT(*) AS sales, SUM("confirmedSaleCents") AS revenue
       FROM "Order" WHERE status = 'VENDA_CONCLUIDA' AND "saleConfirmedAt" >= ${start} AND "saleConfirmedAt" < ${end} GROUP BY 1
     )
     SELECT b.bucket, COALESCE(s.sessions,0) AS sessions, COALESCE(s.visitors,0) AS visitors, COALESCE(o.orders,0) AS orders,
-           o.potential, COALESCE(w.whatsapp,0) AS whatsapp, COALESCE(v.sales,0) AS sales
+           o.potential, COALESCE(w.whatsapp,0) AS whatsapp, COALESCE(v.sales,0) AS sales, v.revenue
     FROM buckets b
     LEFT JOIN s USING (bucket) LEFT JOIN o USING (bucket) LEFT JOIN w USING (bucket) LEFT JOIN v USING (bucket)
     ORDER BY b.bucket
@@ -102,6 +102,7 @@ export async function timeSeries({ start, end }: Win, g: Granularity) {
     potential: Number(r.potential ?? 0),
     whatsapp: Number(r.whatsapp),
     sales: Number(r.sales),
+    revenue: Number(r.revenue ?? 0),
   }));
 }
 

@@ -11,4 +11,8 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/produtos", label: "Produtos", icon: "Package", permission: "catalog.view" },
   { href: "/admin/categorias", label: "Categorias", icon: "Tags", permission: "catalog.manage" },
   { href: "/admin/marcas", label: "Marcas", icon: "BadgeCheck", permission: "catalog.manage" },
+  { href: "/admin/relatorios", label: "Relatórios", icon: "FileSpreadsheet", permission: "reports.view" },
+  { href: "/admin/conteudo", label: "Conteúdo", icon: "PanelsTopLeft", permission: "content.manage" },
+  { href: "/admin/usuarios", label: "Usuários", icon: "Users", permission: "users.manage" },
+  { href: "/admin/configuracoes", label: "Configurações", icon: "Settings", permission: "settings.manage" },
 ];

@@ -2,6 +2,7 @@ import { db } from "@/server/db";
 import { getSetting } from "@/features/content/settings";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Hero } from "@/components/home/hero";
+import { BannerCarousel } from "@/components/home/banner-carousel";
 import { CategoriesSection } from "@/components/home/categories-section";
 import { FeaturedSection } from "@/components/home/featured-section";
 import { AboutSection } from "@/components/home/about-section";
@@ -13,7 +14,8 @@ import { CtaSection } from "@/components/home/cta-section";
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [home, contact, instagram, categories, featured, units, posts] = await Promise.all([
+  const now = new Date();
+  const [home, contact, instagram, categories, featured, units, posts, banners] = await Promise.all([
     getSetting("home"),
     getSetting("contact"),
     getSetting("instagram"),
@@ -35,6 +37,12 @@ export default async function HomePage() {
     }),
     db.unit.findMany({ orderBy: { sortOrder: "asc" } }),
     db.instagramPost.findMany({ where: { visible: true }, orderBy: [{ sortOrder: "asc" }, { postedAt: "desc" }], take: 6 }),
+    db.banner.findMany({
+      where: { active: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gte: now } }] }] },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      take: 6,
+      select: { id: true, title: true, subtitle: true, imageUrl: true, mobileImageUrl: true, linkUrl: true, linkLabel: true },
+    }),
   ]);
   const wa = whatsappLink(contact.whatsapp, "Olá! Vim pelo site da Nova Direção e gostaria de solicitar um orçamento.");
 
@@ -52,6 +60,7 @@ export default async function HomePage() {
             : null
         }
       />
+      <BannerCarousel banners={banners} />
       <CategoriesSection categories={categories} />
       <FeaturedSection products={featured} />
       <AboutSection title={home.aboutTitle} text={home.aboutText} />
