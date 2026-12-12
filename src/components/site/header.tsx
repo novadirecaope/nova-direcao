@@ -77,7 +77,7 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string }) {
             rel="noopener noreferrer"
             data-track="whatsapp_click"
             data-track-source="header"
-            className="hidden items-center gap-2 rounded-xl bg-brand-red px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-red-dark md:inline-flex"
+            className="hidden items-center gap-2 rounded-xl bg-cta px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cta-hover md:inline-flex"
           >
             <MessageCircle className="size-4" /> Fale com um especialista
           </a>
@@ -126,7 +126,7 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string }) {
               rel="noopener noreferrer"
               data-track="whatsapp_click"
               data-track-source="menu-mobile"
-              className="flex h-14 items-center justify-center gap-2 rounded-xl bg-brand-red text-base font-semibold text-white"
+              className="flex h-14 items-center justify-center gap-2 rounded-xl bg-cta text-base font-semibold text-white"
             >
               <MessageCircle className="size-5" /> Fale com um especialista
             </a>

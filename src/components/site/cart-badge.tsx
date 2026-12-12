@@ -10,7 +10,7 @@ export function CartBadge() {
   useEffect(() => setMounted(true), []);
   if (!mounted || count === 0) return null;
   return (
-    <span className="absolute right-0.5 top-0.5 min-w-5 rounded-full bg-brand-red px-1 text-center text-[11px] font-bold leading-5 text-white">
+    <span className="absolute right-0.5 top-0.5 min-w-5 rounded-full bg-cta px-1 text-center text-[11px] font-bold leading-5 text-white">
       {count > 99 ? "99+" : count}
     </span>
   );

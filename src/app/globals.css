@@ -22,6 +22,12 @@
   --color-brand-red-dark: #d90019; /* texto vermelho pequeno sobre branco */
   --color-brand-red-soft: #fff0f2;
 
+  /* Verde de ação (botões e destaques de venda). #15803d com texto branco = contraste 5:1 */
+  --color-cta: #15803d;
+  --color-cta-hover: #166534;
+  --color-cta-light: #22c55e;
+  --color-cta-soft: #ecfdf3;
+
   --color-ink: #0f1b2a;
   --color-ink-soft: #46566b;
   --color-line: #dfe5ee;
@@ -58,10 +64,10 @@
     @apply font-display tracking-tight text-navy-900;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-red;
+    @apply outline-2 outline-offset-2 outline-navy-500;
   }
   ::selection {
-    @apply bg-brand-red text-white;
+    @apply bg-navy-900 text-white;
   }
 }
 

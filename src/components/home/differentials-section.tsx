@@ -17,7 +17,7 @@ export function DifferentialsSection() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((it, i) => (
             <Reveal key={it.title} delay={i * 0.06} className="group rounded-2xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]">
-              <span className="grid size-12 place-items-center rounded-xl bg-brand-red-soft text-brand-red-dark transition-colors group-hover:bg-brand-red group-hover:text-white">
+              <span className="grid size-12 place-items-center rounded-xl bg-cta-soft text-cta transition-colors group-hover:bg-cta group-hover:text-white">
                 <it.icon className="size-6" />
               </span>
               <h3 className="mt-5 font-sans text-lg font-semibold">{it.title}</h3>

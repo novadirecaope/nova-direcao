@@ -8,8 +8,8 @@ import { createClient } from "@supabase/supabase-js";
 /**
  * Armazenamento de imagens.
  * - Produção: Supabase Storage (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY + bucket público).
- * - Desenvolvimento sem Supabase: grava em /public/uploads (não use em produção na Vercel,
- *   cujo disco é somente leitura).
+ * - Desenvolvimento sem Supabase: grava em ./.uploads e serve por /uploads/... (rota própria).
+ *   Não use em produção na Vercel, cujo disco é temporário.
  */
 const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? "midia";
 const supabase =
@@ -17,6 +17,7 @@ const supabase =
     ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
     : null;
 
+export const LOCAL_DIR = path.join(process.cwd(), ".uploads");
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 
@@ -53,7 +54,7 @@ export async function saveImage(file: File, folder: string): Promise<string> {
   }
 
   if (process.env.VERCEL) throw new UploadError("Storage não configurado. Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY.");
-  const dest = path.join(process.cwd(), "public", "uploads", key);
+  const dest = path.join(LOCAL_DIR, key);
   await mkdir(path.dirname(dest), { recursive: true });
   await writeFile(dest, output);
   return `/uploads/${key}`;
@@ -68,7 +69,7 @@ export async function deleteImage(url: string) {
       if (i >= 0) await supabase.storage.from(bucket).remove([url.slice(i + marker.length)]);
       return;
     }
-    if (url.startsWith("/uploads/")) await unlink(path.join(process.cwd(), "public", url));
+    if (url.startsWith("/uploads/")) await unlink(path.join(LOCAL_DIR, url.slice("/uploads/".length)));
   } catch {
     /* ignora */
   }

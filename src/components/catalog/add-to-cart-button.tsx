@@ -42,7 +42,7 @@ export function AddToCartButton({
       onClick={onClick}
       className={cn(
         "relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl font-semibold text-white transition-all active:scale-[0.97]",
-        done ? "bg-emerald-600" : "bg-brand-red hover:bg-brand-red-dark",
+        done ? "bg-navy-900" : "bg-cta hover:bg-cta-hover",
         sizes[size],
         className,
       )}

@@ -81,7 +81,7 @@ export function Hero({
       <div className="bg-blueprint-light pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)]" aria-hidden />
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute -left-40 top-10 size-[520px] rounded-full bg-brand-red/10 blur-3xl"
+        className="pointer-events-none absolute -left-40 top-10 size-[520px] rounded-full bg-cta-light/10 blur-3xl"
         animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
         transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -114,7 +114,7 @@ export function Hero({
             className="mt-4 flex items-center gap-3 font-display text-xl font-semibold text-ink-soft sm:text-2xl"
           >
             <span>Caixas de direção</span>
-            <span className="relative inline-flex h-[1.7em] min-w-[8.5ch] items-center justify-center overflow-hidden rounded-lg bg-brand-red px-3 text-white">
+            <span className="relative inline-flex h-[1.7em] min-w-[8.5ch] items-center justify-center overflow-hidden rounded-lg bg-cta px-3 text-white">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={ROTATING[word]}
