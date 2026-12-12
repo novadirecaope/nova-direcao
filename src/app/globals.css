@@ -1,26 +1,119 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design system Nova Direção
+ * Cores medidas na logo oficial: azul-marinho #022646, vermelho #FD041D, branco.
+ * Derivadas apenas para camadas e acessibilidade (a logo nunca é recolorida).
+ */
+@theme {
+  --color-navy-50: #eef3f9;
+  --color-navy-100: #d6e1ee;
+  --color-navy-200: #aec3dc;
+  --color-navy-300: #7c9cc3;
+  --color-navy-400: #4a72a5;
+  --color-navy-500: #255287;
+  --color-navy-600: #123d6d;
+  --color-navy-700: #0b3560;
+  --color-navy-800: #062e55;
+  --color-navy-900: #022646; /* cor da marca */
+  --color-navy-950: #011a31;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-brand-red: #fd041d; /* cor da marca */
+  --color-brand-red-dark: #d90019; /* texto vermelho pequeno sobre branco */
+  --color-brand-red-soft: #fff0f2;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-ink: #0f1b2a;
+  --color-ink-soft: #46566b;
+  --color-line: #dfe5ee;
+  --color-surface: #f4f6f9;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-saira), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(2 38 70 / 0.06), 0 8px 24px -12px rgb(2 38 70 / 0.18);
+  --shadow-card-hover: 0 2px 4px rgb(2 38 70 / 0.08), 0 20px 40px -16px rgb(2 38 70 / 0.28);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-navy-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-red;
+  }
+  ::selection {
+    @apply bg-brand-red text-white;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Traço vermelho curto antes de títulos — referência à assinatura da logo */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-display text-xs font-semibold uppercase tracking-[0.2em] text-brand-red-dark;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply block h-[3px] w-8 rounded-full bg-brand-red;
+  }
+  .on-dark .eyebrow,
+  .eyebrow-light {
+    @apply text-white/80;
+  }
+
+  /* Grid técnico sutil estilo desenho de engenharia */
+  .bg-blueprint {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .bg-blueprint-light {
+    background-image:
+      linear-gradient(rgb(2 38 70 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(2 38 70 / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Linhas diagonais no ângulo da seta da logo */
+  .bg-diagonals {
+    background-image: repeating-linear-gradient(
+      -35deg,
+      rgb(255 255 255 / 0.04) 0 1px,
+      transparent 1px 22px
+    );
+  }
+
+  .skeleton {
+    @apply animate-shimmer rounded-md;
+    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);
+    background-size: 400% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,0 +1,424 @@
+// Nova Direção — schema do banco de dados
+// Documentação: README.md > Banco de dados
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Acesso (tabelas user/session/account/verification seguem o Better Auth)
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  GERENTE
+  ATENDENTE
+}
+
+model User {
+  id            String               @id
+  name          String
+  email         String               @unique
+  emailVerified Boolean              @default(false)
+  image         String?
+  role          Role                 @default(ATENDENTE)
+  active        Boolean              @default(true)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  auditLogs     AuditLog[]
+  statusChanges OrderStatusHistory[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // ex.: product.update, order.status, settings.update
+  entity    String // ex.: Product, Order
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Catálogo
+// ─────────────────────────────────────────────────────────────
+
+enum ProductCondition {
+  NOVO
+  REMANUFATURADO
+  USADO
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  logoUrl   String?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id               String               @id @default(cuid())
+  name             String
+  slug             String               @unique
+  code             String               @unique
+  categoryId       String
+  category         Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId          String?
+  brand            Brand?               @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  shortDescription String?
+  description      String?
+  condition        ProductCondition     @default(NOVO)
+  warranty         String?
+  priceCents       Int? // null = preço sob consulta
+  active           Boolean              @default(true)
+  featured         Boolean              @default(false)
+  isDemo           Boolean              @default(false)
+  seoTitle         String?
+  seoDescription   String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  images           ProductImage[]
+  applications     VehicleApplication[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  events           Event[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([active, featured])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+}
+
+model VehicleApplication {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  make      String // montadora
+  model     String
+  yearFrom  Int?
+  yearTo    Int?
+  engine    String?
+  notes     String?
+
+  @@index([productId])
+  @@index([make, model])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Carrinhos e pedidos
+// ─────────────────────────────────────────────────────────────
+
+enum CartStatus {
+  ATIVO
+  CONVERTIDO
+  ABANDONADO
+}
+
+enum OrderStatus {
+  NOVO
+  AGUARDANDO_ATENDIMENTO
+  EM_NEGOCIACAO
+  AGUARDANDO_PAGAMENTO
+  VENDA_CONCLUIDA
+  CANCELADO
+}
+
+model Cart {
+  id             String        @id @default(cuid())
+  visitorId      String?
+  visitor        Visitor?      @relation(fields: [visitorId], references: [id], onDelete: SetNull)
+  sessionId      String?
+  session        VisitSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  status         CartStatus    @default(ATIVO)
+  channel        String?
+  totalCents     Int           @default(0)
+  lastActivityAt DateTime      @default(now())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  items          CartItem[]
+  order          Order?
+
+  @@index([status, lastActivityAt])
+  @@index([createdAt])
+}
+
+model CartItem {
+  id             String  @id @default(cuid())
+  cartId         String
+  cart           Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity       Int
+  unitPriceCents Int?
+
+  @@unique([cartId, productId])
+}
+
+model Order {
+  id                  String               @id @default(cuid())
+  number              Int                  @unique @default(autoincrement())
+  publicToken         String               @unique
+  cartId              String?              @unique
+  cart                Cart?                @relation(fields: [cartId], references: [id], onDelete: SetNull)
+  visitorId           String?
+  sessionId           String?
+  status              OrderStatus          @default(NOVO)
+  estimatedTotalCents Int
+  hasPriceOnRequest   Boolean              @default(false)
+  confirmedSaleCents  Int? // valor real informado pela equipe
+  saleConfirmedAt     DateTime?
+  customerName        String?
+  customerPhone       String?
+  notes               String?
+  channel             String?
+  utmSource           String?
+  utmMedium           String?
+  utmCampaign         String?
+  whatsappNumber      String
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  items               OrderItem[]
+  history             OrderStatusHistory[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName    String
+  productCode    String
+  productSlug    String
+  unitPriceCents Int?
+  quantity       Int
+  subtotalCents  Int
+  notes          String?
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusHistory {
+  id         String       @id @default(cuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  userId     String?
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  note       String?
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Métricas (somente com consentimento de analytics)
+// ─────────────────────────────────────────────────────────────
+
+model Visitor {
+  id          String         @id // id anônimo gerado no navegador
+  firstSeenAt DateTime       @default(now())
+  lastSeenAt  DateTime       @default(now())
+  sessions    VisitSession[]
+  carts       Cart[]
+}
+
+model VisitSession {
+  id          String   @id // id gerado no navegador
+  visitorId   String
+  visitor     Visitor  @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  startedAt   DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  landingPath String?
+  referrer    String?
+  channel     String // direto, organico, instagram, facebook, whatsapp, pago, referencia
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  device      String? // mobile, tablet, desktop
+  events      Event[]
+  carts       Cart[]
+
+  @@index([startedAt])
+  @@index([visitorId])
+}
+
+model Event {
+  id         String       @id @default(cuid())
+  sessionId  String
+  session    VisitSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type       String
+  path       String?
+  productId  String?
+  product    Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  categoryId String?
+  searchTerm String?
+  valueCents Int?
+  metadata   Json?
+  dedupeKey  String       @unique
+  createdAt  DateTime     @default(now())
+
+  @@index([type, createdAt])
+  @@index([productId, type])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Conteúdo
+// ─────────────────────────────────────────────────────────────
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Unit {
+  id        String   @id @default(cuid())
+  name      String // ex.: Fábrica, Loja física
+  kind      String // FABRICA | LOJA
+  address   String?
+  district  String?
+  city      String
+  state     String
+  zipCode   String?
+  phone     String?
+  hours     String?
+  mapUrl    String?
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Banner {
+  id             String    @id @default(cuid())
+  title          String
+  subtitle       String?
+  imageUrl       String
+  mobileImageUrl String?
+  linkUrl        String?
+  linkLabel      String?
+  sortOrder      Int       @default(0)
+  active         Boolean   @default(true)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model ContentPage {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  body            String // markdown
+  needsValidation Boolean  @default(true)
+  published       Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+model InstagramPost {
+  id         String    @id @default(cuid())
+  source     String    @default("MANUAL") // API | MANUAL
+  externalId String?   @unique
+  imageUrl   String
+  caption    String?
+  permalink  String
+  postedAt   DateTime?
+  sortOrder  Int       @default(0)
+  visible    Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+}
