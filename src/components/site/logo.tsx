@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * Logomarca oficial, sem alterações. O arquivo tem fundo azul-marinho (#022646),
- * por isso deve ser usado apenas sobre superfícies navy-900.
+ * por isso é exibido como um selo com cantos arredondados sobre fundos claros.
  * Quando a empresa enviar a versão SVG/transparente, basta trocar o arquivo em /public/brand.
  */
 export function Logo({ className, priority }: { className?: string; priority?: boolean }) {
   return (
-    <Link href="/" aria-label="Nova Direção — página inicial" className={cn("block shrink-0", className)}>
+    <Link href="/" aria-label="Nova Direção — página inicial" className={cn("block shrink-0 overflow-hidden rounded-xl shadow-[0_6px_16px_-8px_rgb(2_38_70/0.5)]", className)}>
       <Image
         src="/brand/logo-nova-direcao.webp"
         alt="Nova Direção — Especialistas em direção automotiva"

@@ -5,4 +5,7 @@ export type NavItem = { href: string; label: string; icon: string; permission: P
 /** Itens do menu do painel. Cada etapa adiciona aqui as áreas que ficam prontas. */
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "LayoutDashboard", permission: "dashboard.view" },
+  { href: "/admin/produtos", label: "Produtos", icon: "Package", permission: "catalog.view" },
+  { href: "/admin/categorias", label: "Categorias", icon: "Tags", permission: "catalog.manage" },
+  { href: "/admin/marcas", label: "Marcas", icon: "BadgeCheck", permission: "catalog.manage" },
 ];

@@ -35,6 +35,10 @@
   --shadow-card-hover: 0 2px 4px rgb(2 38 70 / 0.08), 0 20px 40px -16px rgb(2 38 70 / 0.28);
 
   --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
   @keyframes shimmer {
     from { background-position: -200% 0; }
     to { background-position: 200% 0; }

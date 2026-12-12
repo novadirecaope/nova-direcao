@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X, ShoppingCart, MessageCircle } from "lucide-react";
 import { Logo } from "./logo";
+import { CartBadge } from "./cart-badge";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -41,8 +42,8 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 bg-navy-900 transition-shadow duration-300",
-        scrolled && "shadow-[0_10px_30px_-12px_rgb(1_26_49/0.6)]",
+        "sticky top-0 z-50 border-b bg-white/90 backdrop-blur-md transition-all duration-300",
+        scrolled ? "border-line shadow-[0_10px_30px_-18px_rgb(2_38_70/0.35)]" : "border-transparent",
       )}
     >
       <div className="container-site flex h-16 items-center justify-between gap-4 lg:h-20">
@@ -57,7 +58,7 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string }) {
                 href={l.href}
                 className={cn(
                   "relative rounded-lg px-3.5 py-2 text-sm font-medium transition",
-                  active ? "text-white" : "text-white/70 hover:text-white",
+                  active ? "text-navy-900" : "text-ink-soft hover:text-navy-900",
                 )}
               >
                 {l.label}
@@ -82,14 +83,14 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string }) {
           </a>
           <Link
             href="/carrinho"
-            className="relative grid size-11 place-items-center rounded-xl text-white transition hover:bg-white/10"
+            className="relative grid size-11 place-items-center rounded-xl text-navy-900 transition hover:bg-navy-50"
             aria-label="Carrinho"
           >
             <ShoppingCart className="size-5" />
-            <span data-cart-count className="absolute right-1 top-1 hidden min-w-5 rounded-full bg-brand-red px-1 text-center text-[11px] font-bold leading-5" />
+            <CartBadge />
           </Link>
           <button
-            className="grid size-11 place-items-center rounded-xl text-white transition hover:bg-white/10 lg:hidden"
+            className="grid size-11 place-items-center rounded-xl text-navy-900 transition hover:bg-navy-50 lg:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? "Fechar menu" : "Abrir menu"}
@@ -106,13 +107,13 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="bg-blueprint fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col bg-navy-900 px-5 pb-8 pt-4 lg:hidden"
+            className="bg-blueprint-light fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col bg-white px-5 pb-8 pt-4 lg:hidden"
             aria-label="Menu"
           >
             <ul className="flex-1 space-y-1">
               {links.map((l, i) => (
                 <motion.li key={l.href} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
-                  <Link href={l.href} className="flex items-center justify-between border-b border-white/10 py-4 font-display text-2xl font-semibold text-white">
+                  <Link href={l.href} className="flex items-center justify-between border-b border-line py-4 font-display text-2xl font-semibold text-navy-900">
                     {l.label}
                     <span className="h-[3px] w-6 rounded-full bg-brand-red" />
                   </Link>
