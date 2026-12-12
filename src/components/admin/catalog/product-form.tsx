@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { formDataOf } from "@/components/admin/content/action-form";
+import { startTransition, useActionState, useState } from "react";
 import { LoaderCircle, Plus, Trash2, CheckCircle2 } from "lucide-react";
 import { saveProduct } from "@/features/catalog/actions";
 import type { ActionResult } from "@/lib/action-result";
@@ -57,7 +58,7 @@ export function ProductForm({
   );
 
   return (
-    <form action={action} className="grid gap-5 xl:grid-cols-[1fr_340px]">
+    <form onSubmit={(e) => { e.preventDefault(); const fd = formDataOf(e); startTransition(() => action(fd)); }} className="grid gap-5 xl:grid-cols-[1fr_340px]">
       {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
       <input type="hidden" name="applications" value={appsJson} />
 

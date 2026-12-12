@@ -5,7 +5,7 @@ import { getSessionCookie } from "better-auth/cookies";
 // A validação real (sessão no banco + papel) acontece no servidor em cada página/ação.
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
+  if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login") && !pathname.startsWith("/admin/primeiro-acesso")) {
     if (!getSessionCookie(request)) {
       const url = new URL("/admin/login", request.url);
       url.searchParams.set("next", pathname);

@@ -58,11 +58,11 @@ export function UnitEditor({ items }: { items: UnitItem[] }) {
 }
 
 function UnitForm({ unit, onClose }: { unit?: UnitItem; onClose: () => void }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveUnit, onClose);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveUnit, onClose);
   const k = unit?.id ?? "new";
   return (
     <Card className="p-4 sm:p-5">
-      <form action={formAction} className="grid gap-3 sm:grid-cols-6">
+      <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-6">
         {unit ? <input type="hidden" name="id" value={unit.id} /> : null}
         <Field label="Nome" htmlFor={`n-${k}`} error={fe.name} className="sm:col-span-3"><Input id={`n-${k}`} name="name" defaultValue={unit?.name} required /></Field>
         <Field label="Tipo" htmlFor={`k-${k}`} error={fe.kind} className="sm:col-span-2">
@@ -117,11 +117,11 @@ export function BannerEditor({ items }: { items: BannerItem[] }) {
 }
 
 function BannerForm({ banner, onClose }: { banner?: BannerItem; onClose: () => void }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveBanner, onClose);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveBanner, onClose);
   const k = banner?.id ?? "new";
   return (
     <Card className="p-4 sm:p-5">
-      <form action={formAction} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
         {banner ? <input type="hidden" name="id" value={banner.id} /> : null}
         <ImageField name="imageUrl" target="banner" label="Imagem (computador)" hint="Proporção 16:7, ex.: 1600 × 700 px." defaultValue={banner?.imageUrl} error={fe.imageUrl} />
         <ImageField name="mobileImageUrl" target="banner" label="Imagem para celular (opcional)" hint="Proporção 4:5, ex.: 1080 × 1350 px." defaultValue={banner?.mobileImageUrl} aspect="aspect-[16/7]" />
@@ -175,11 +175,11 @@ export function InstagramPostEditor({ items }: { items: PostItem[] }) {
 }
 
 function PostForm({ post, onClose }: { post?: PostItem; onClose: () => void }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveInstagramPost, onClose);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveInstagramPost, onClose);
   const k = post?.id ?? "new";
   return (
     <Card className="p-4 sm:p-5">
-      <form action={formAction} className="grid gap-3 sm:grid-cols-[200px_1fr]">
+      <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[200px_1fr]">
         {post ? <input type="hidden" name="id" value={post.id} /> : null}
         <ImageField name="imageUrl" target="instagram" label="Imagem" defaultValue={post?.imageUrl} error={fe.imageUrl} aspect="aspect-square" />
         <div className="grid gap-3">

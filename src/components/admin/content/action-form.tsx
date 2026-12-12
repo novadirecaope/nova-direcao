@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ImagePlus, LoaderCircle } from "lucide-react";
@@ -8,6 +8,14 @@ import type { ActionResult } from "@/lib/action-result";
 import { Button } from "@/components/ui/button";
 
 type Action = (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
+
+/**
+ * Lê o formulário no envio. Enviamos por onSubmit (e não pela prop action) porque o React 19
+ * limpa o formulário após uma action, o que apagaria o que a pessoa digitou quando há erro.
+ */
+export function formDataOf(e: React.FormEvent<HTMLFormElement>) {
+  return new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+}
 
 /** Estado de um formulário com Server Action: erros por campo, mensagem e callback de sucesso. */
 export function useFormAction(action: Action, onSuccess?: () => void) {
@@ -32,10 +40,12 @@ export function useFormAction(action: Action, onSuccess?: () => void) {
     pending,
     fe,
     done,
-    formAction: (fd: FormData) => {
+    onSubmit: (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
       submitted.current = true;
       setDone(false);
-      return run(fd);
+      const fd = formDataOf(e);
+      startTransition(() => run(fd));
     },
   };
 }

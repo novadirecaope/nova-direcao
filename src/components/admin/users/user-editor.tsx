@@ -58,10 +58,10 @@ export function UserEditor({ users, meId }: { users: UserItem[]; meId: string })
 }
 
 function NewUserForm({ onClose }: { onClose: () => void }) {
-  const { state, pending, fe, done, formAction } = useFormAction(createUser);
+  const { state, pending, fe, done, onSubmit } = useFormAction(createUser);
   return (
     <Card className="p-4 sm:p-5">
-      <form action={formAction} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
         <Field label="Nome" htmlFor="nu-name" error={fe.name}><Input id="nu-name" name="name" required autoFocus /></Field>
         <Field label="E-mail (login)" htmlFor="nu-email" error={fe.email}><Input id="nu-email" name="email" type="email" required autoComplete="off" /></Field>
         <Field label="Papel" htmlFor="nu-role" error={fe.role} hint={ROLE_HINT}><RoleSelect id="nu-role" /></Field>
@@ -73,9 +73,9 @@ function NewUserForm({ onClose }: { onClose: () => void }) {
 }
 
 function EditUserForm({ user, onClose }: { user: UserItem; onClose: () => void }) {
-  const { state, pending, fe, done, formAction } = useFormAction(updateUser, onClose);
+  const { state, pending, fe, done, onSubmit } = useFormAction(updateUser, onClose);
   return (
-    <form action={formAction} className="grid gap-3 rounded-xl border border-line bg-surface/60 p-4 sm:grid-cols-3">
+    <form onSubmit={onSubmit} className="grid gap-3 rounded-xl border border-line bg-surface/60 p-4 sm:grid-cols-3">
       <input type="hidden" name="id" value={user.id} />
       <Field label="Nome" htmlFor={`eu-n-${user.id}`} error={fe.name}><Input id={`eu-n-${user.id}`} name="name" defaultValue={user.name} required /></Field>
       <Field label="Papel" htmlFor={`eu-r-${user.id}`} error={fe.role}><RoleSelect id={`eu-r-${user.id}`} defaultValue={user.role} /></Field>
@@ -86,9 +86,9 @@ function EditUserForm({ user, onClose }: { user: UserItem; onClose: () => void }
 }
 
 function PasswordForm({ user, onClose }: { user: UserItem; onClose: () => void }) {
-  const { state, pending, fe, done, formAction } = useFormAction(resetUserPassword);
+  const { state, pending, fe, done, onSubmit } = useFormAction(resetUserPassword);
   return (
-    <form action={formAction} className="grid gap-3 rounded-xl border border-line bg-surface/60 p-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} className="grid gap-3 rounded-xl border border-line bg-surface/60 p-4 sm:grid-cols-2">
       <input type="hidden" name="id" value={user.id} />
       <Field label={`Nova senha para ${user.name}`} htmlFor={`pw-${user.id}`} error={fe.password}><Input id={`pw-${user.id}`} name="password" type="password" minLength={10} required autoComplete="new-password" /></Field>
       <div className="sm:col-span-2"><FormFooter pending={pending} state={state} done={done} label="Redefinir senha"><Button type="button" variant="ghost" onClick={onClose}>Fechar</Button></FormFooter></div>

@@ -9,10 +9,10 @@ type Contact = { whatsapp: string; whatsappDisplay: string; email: string; insta
 type Home = { heroTitle: string; heroSubtitle: string; highlights: { title: string; text: string }[]; aboutTitle: string; aboutText: string; ctaTitle: string; ctaText: string };
 
 export function ContactForm({ value }: { value: Contact }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveContactSettings);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveContactSettings);
   return (
     <Card className="p-4 sm:p-6">
-      <form action={formAction} className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <Field label="WhatsApp comercial (recebe os pedidos)" htmlFor="whatsapp" error={fe.whatsapp} hint="DDI + DDD + número, ex.: 5581997533811">
           <Input id="whatsapp" name="whatsapp" defaultValue={value.whatsapp} inputMode="numeric" required />
         </Field>
@@ -40,10 +40,10 @@ export function ContactForm({ value }: { value: Contact }) {
 }
 
 export function HomeForm({ value }: { value: Home }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveHomeSettings);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveHomeSettings);
   return (
     <Card className="p-4 sm:p-6">
-      <form action={formAction} className="grid gap-4">
+      <form onSubmit={onSubmit} className="grid gap-4">
         <h3 className="font-bold text-navy-900">Destaque principal (topo da página)</h3>
         <Field label="Título" htmlFor="heroTitle" error={fe.heroTitle}>
           <Input id="heroTitle" name="heroTitle" defaultValue={value.heroTitle} required maxLength={90} />
@@ -83,10 +83,10 @@ export function HomeForm({ value }: { value: Home }) {
 }
 
 export function InstagramProfileForm({ value }: { value: { profileName: string; bio: string } }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveInstagramProfile);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveInstagramProfile);
   return (
     <Card className="p-4 sm:p-6">
-      <form action={formAction} className="grid gap-4">
+      <form onSubmit={onSubmit} className="grid gap-4">
         <Field label="Nome exibido" htmlFor="profileName" error={fe.profileName}>
           <Input id="profileName" name="profileName" defaultValue={value.profileName} maxLength={60} />
         </Field>
@@ -100,10 +100,10 @@ export function InstagramProfileForm({ value }: { value: { profileName: string; 
 }
 
 export function AnalyticsSettingsForm({ value }: { value: { abandonmentHours: number } }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveAnalyticsSettings);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveAnalyticsSettings);
   return (
     <Card className="p-4 sm:p-6">
-      <form action={formAction} className="grid max-w-md gap-4">
+      <form onSubmit={onSubmit} className="grid max-w-md gap-4">
         <Field label="Considerar carrinho abandonado após (horas)" htmlFor="abandonmentHours" error={fe.abandonmentHours} hint="Tempo sem atividade em um carrinho com itens que não virou pedido.">
           <Input id="abandonmentHours" name="abandonmentHours" type="number" min={1} max={720} defaultValue={value.abandonmentHours} />
         </Field>
@@ -114,10 +114,10 @@ export function AnalyticsSettingsForm({ value }: { value: { abandonmentHours: nu
 }
 
 export function ContentPageForm({ page }: { page: { slug: string; title: string; body: string; needsValidation: boolean; published: boolean } }) {
-  const { state, pending, fe, done, formAction } = useFormAction(saveContentPage);
+  const { state, pending, fe, done, onSubmit } = useFormAction(saveContentPage);
   return (
     <Card className="p-4 sm:p-6">
-      <form action={formAction} className="grid gap-4">
+      <form onSubmit={onSubmit} className="grid gap-4">
         <input type="hidden" name="slug" value={page.slug} />
         <Field label="Título" htmlFor="title" error={fe.title}>
           <Input id="title" name="title" defaultValue={page.title} required />

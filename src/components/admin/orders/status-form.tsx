@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { formDataOf } from "@/components/admin/content/action-form";
+import { startTransition, useActionState, useState } from "react";
 import { CheckCircle2, LoaderCircle } from "lucide-react";
 import { updateOrderStatus } from "@/features/orders/actions";
 import { ORDER_STATUSES, STATUS_LABEL, type OrderStatusKey } from "@/features/orders/status";
@@ -13,7 +14,7 @@ export function OrderStatusForm({ orderId, status, confirmedSale }: { orderId: s
   const [selected, setSelected] = useState<OrderStatusKey>(status);
   const fe = state.ok ? {} : (state.fieldErrors ?? {});
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={(e) => { e.preventDefault(); const fd = formDataOf(e); startTransition(() => action(fd)); }} className="space-y-4">
       <input type="hidden" name="orderId" value={orderId} />
       <Field label="Status" htmlFor="status">
         <Select id="status" name="status" value={selected} onChange={(e) => setSelected(e.target.value as OrderStatusKey)}>

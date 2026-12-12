@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { formDataOf } from "@/components/admin/content/action-form";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ImagePlus, LoaderCircle, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -121,7 +122,7 @@ function ItemForm({ kind, item, onClose }: { kind: "category" | "brand"; item?: 
 
   return (
     <Card className="p-4 sm:p-5">
-      <form action={(fd) => { submitted.current = true; return action(fd); }} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={(e) => { e.preventDefault(); submitted.current = true; const fd = formDataOf(e); startTransition(() => action(fd)); }} className="grid gap-3 sm:grid-cols-2">
         {item ? <input type="hidden" name="id" value={item.id} /> : null}
         <Field label="Nome" htmlFor={`name-${item?.id ?? "new"}`} error={fe.name}>
           <Input id={`name-${item?.id ?? "new"}`} name="name" defaultValue={item?.name} required autoFocus />

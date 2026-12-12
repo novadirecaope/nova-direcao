@@ -72,7 +72,7 @@ Sem Supabase configurado, as imagens enviadas no painel ficam na pasta `.uploads
 | Variável | Obrigatória | Para que serve |
 |---|---|---|
 | `DATABASE_URL` | Sim | Conexão usada pela aplicação. No Supabase, use o **pooler** (porta 6543) com `?pgbouncer=true`. |
-| `DIRECT_URL` | Sim (Supabase) | Conexão direta (porta 5432), usada pelas migrations. |
+| `DIRECT_URL` | Sim (Supabase) | Usada pelas migrations. Na Vercel, use o **Session pooler** (porta 5432 no host `*.pooler.supabase.com`); a conexão *Direct* do Supabase é só IPv6 e não funciona lá. |
 | `BETTER_AUTH_SECRET` | Sim | Chave que assina as sessões do painel. Gere com `openssl rand -base64 32`. Nunca reutilize entre ambientes. |
 | `BETTER_AUTH_URL` | Sim | Endereço público do site, ex.: `https://www.novadirecao.com.br`. |
 | `NEXT_PUBLIC_SITE_URL` | Sim | Mesmo endereço. Usado em SEO (sitemap, Open Graph) e no link de resumo enviado no WhatsApp. |
@@ -81,6 +81,7 @@ Sem Supabase configurado, as imagens enviadas no painel ficam na pasta `.uploads
 | `SUPABASE_STORAGE_BUCKET` | Não | Nome do bucket de imagens. Padrão: `midia`. |
 | `NEXT_PUBLIC_GTM_ID` | Não | ID do Google Tag Manager (`GTM-XXXXXXX`). O GA4 é configurado dentro do GTM. |
 | `INSTAGRAM_ACCESS_TOKEN` | Não | Token de longa duração da API do Instagram, para importar os posts automaticamente. |
+| `SETUP_TOKEN` | Na implantação | Código da tela `/admin/primeiro-acesso`, que cria o primeiro administrador pelo navegador. Pode ser removido depois. |
 | `CRON_SECRET` | Recomendado | Protege as tarefas agendadas. Gere com `openssl rand -base64 32`. |
 
 O arquivo `.env.example` traz todas elas com comentários. O `.env` real **não** vai para o repositório.
@@ -94,7 +95,7 @@ O arquivo `.env.example` traz todas elas com comentários. O `.env` real **não*
 1. Crie um projeto em [supabase.com](https://supabase.com), escolhendo a região **South America (São Paulo)**.
 2. Em **Project Settings → Database → Connection string**, copie:
    - a conexão do **Transaction pooler** (porta 6543) para `DATABASE_URL`, acrescentando `?pgbouncer=true` no final;
-   - a conexão **Direct** (porta 5432) para `DIRECT_URL`.
+   - a conexão do **Session pooler** (porta 5432) para `DIRECT_URL`.
 3. Em **Storage**, crie um bucket chamado `midia` e marque-o como **Public** (as imagens do catálogo são públicas). Os envios são feitos pelo servidor com a chave *service_role*, então não é preciso criar políticas de escrita.
 4. Em **Project Settings → API**, copie a *Project URL* (`SUPABASE_URL`) e a chave *service_role* (`SUPABASE_SERVICE_ROLE_KEY`).
 
@@ -135,7 +136,11 @@ O arquivo `vercel.json` registra duas tarefas (a Vercel envia o `CRON_SECRET` au
 
 ## Primeiro administrador e usuários
 
-O cadastro público está desativado. O primeiro administrador é criado pelo terminal, apontando para o banco de produção:
+O cadastro público está desativado. Há duas formas de criar o primeiro administrador:
+
+**Pelo navegador (mais simples):** com `SETUP_TOKEN` definido na Vercel, abra `https://SEU-DOMINIO/admin/primeiro-acesso`, informe o código, seu nome, e-mail e senha. A tela só existe enquanto não houver nenhum usuário; depois disso responde "não encontrada". Se quiser, remova o `SETUP_TOKEN` depois.
+
+**Pelo terminal**, apontando para o banco de produção:
 
 ```bash
 npm run admin:create -- --email voce@empresa.com.br --name "Seu Nome"
@@ -201,6 +206,7 @@ A Política de Privacidade e a Política de Trocas e Garantia foram criadas com 
 
 ## Segurança
 
+- RLS ligado em todas as tabelas: a API pública do Supabase não lê nem grava dados; só a aplicação (via Prisma) acessa o banco.
 - Senhas com hash (scrypt, via Better Auth); cadastro público desativado; limite de 5 tentativas de login a cada 5 minutos.
 - Todas as rotas do painel e as Server Actions verificam sessão e permissão no servidor, não só no menu.
 - Validação de dados com Zod no servidor em todos os formulários e APIs.
